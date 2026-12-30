@@ -1,7 +1,8 @@
 {
   "name": "faryad-haral-portfolio",
   "version": "1.0.0",
-  "description": "Personal portfolio website for Faryad Haral",
+  "private": true,
+  "description": "Faryad Haral portfolio with Express API and Neon PostgreSQL contact storage",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -11,6 +12,8 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
     "pg": "^8.13.1"
   }
 }

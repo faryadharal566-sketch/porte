@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><style>
+body{font:16px system-ui;background:#080d1c;color:#eef;max-width:700px;margin:auto;padding:20px}input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #345;background:#111a30;color:#eef}button{background:#3ee6d0;color:#000;cursor:pointer}article{border:1px solid #345;border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}article button{width:auto;margin-right:6px}[hidden]{display:none}</style></head><body>
+<h1>Admin panel</h1><p id="note"></p>
+<form id="login"><input id="pw" type="password" placeholder="Password" required><button>Login</button></form>
+<main id="app" hidden><h2>Naya / edit project</h2><form id="pf"><input id="title" placeholder="Title" maxlength="80" required><textarea id="description" placeholder="Description" maxlength="400" required></textarea><input id="link" placeholder="https://... (optional)"><button>Save</button></form>
+<h2 id="ph"></h2><div id="pl"></div><h2 id="mh"></h2><div id="ml"></div></main>
+<script>
+const $=(i)=>document.getElementById(i);let token='',editing=null;
+async function api(url,method='GET',body){const r=await fetch(url,{method,headers:{'Content-Type':'application/json',Authorization:token},body:body&&JSON.stringify(body)});const d=await r.json().catch(()=>({error:'Zyada koshish, baad mein try karein'}));if(!r.ok){$('note').textContent=d.error;throw d}$('note').textContent='';return d}
+function card(text,buttons){const a=document.createElement('article');a.textContent=text+'\n';for(const[n,f]of buttons){const b=document.createElement('button');b.textContent=n;b.onclick=f;a.append(b)}return a}
+const del=(t,id)=>async()=>{if(confirm('Delete karein?')){await api('/api/admin/'+t+'/'+id,'DELETE');load()}};
+async function load(){const[m,p]=await Promise.all([api('/api/admin/messages'),api('/api/projects')]);$('mh').textContent='Messages ('+m.length+')';$('ph').textContent='Projects ('+p.length+')';
+$('ml').replaceChildren(...m.map(x=>card(x.name+' | '+x.contact+'\n'+x.message+'\n'+new Date(x.created_at).toLocaleString(),[['Delete',del('messages',x.id)]])));
+$('pl').replaceChildren(...p.map(x=>card(x.title+'\n'+x.description,[['Edit',()=>{editing=x.id;for(const k of['title','description','link'])$(k).value=x[k];scrollTo(0,0)}],['Delete',del('projects',x.id)]])))}
+$('login').onsubmit=async(e)=>{e.preventDefault();token=(await api('/api/admin/login','POST',{password:$('pw').value})).token;$('login').hidden=true;$('app').hidden=false;load()};
+$('pf').onsubmit=async(e)=>{e.preventDefault();await api('/api/admin/projects'+(editing?'/'+editing:''),editing?'PUT':'POST',{title:$('title').value,description:$('description').value,link:$('link').value});editing=null;e.target.reset();load()};
+</script></body></html>
